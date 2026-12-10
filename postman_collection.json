@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start the server with `python manage.py runserver`, then run the requests in order."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. New York to Los Angeles",
+      "request": {
+        "method": "GET",
+        "description": "Long trip with several fuel stops. First run: route_api_calls = 1.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Same trip again (from cache)",
+      "request": {
+        "method": "GET",
+        "description": "Same answer, route_api_calls = 0, much faster.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Chicago to Houston",
+      "request": {
+        "method": "GET",
+        "description": "Medium trip.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Chicago, IL&finish=Houston, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Houston, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Short trip, no stop needed",
+      "request": {
+        "method": "GET",
+        "description": "Under one tank: no fuel stops, cost 0.00.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Dallas, TX&finish=Austin, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Austin, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Unknown city (400)",
+      "request": {
+        "method": "GET",
+        "description": "Clear error message.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Atlantis, ZZ&finish=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Atlantis, ZZ"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Missing finish (400)",
+      "request": {
+        "method": "GET",
+        "description": "Validation error for the missing field.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
