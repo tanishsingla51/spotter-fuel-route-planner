@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #map { height: 100%; }
+    #summary {
+      position: absolute; top: 12px; right: 12px; z-index: 1000; max-width: 300px;
+      background: #fff; padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+      font-size: 13px; line-height: 1.5;
+    }
+    #summary h1 { font-size: 17px; margin: 0 0 6px; }
+    #summary .cost { font-size: 23px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="summary">Loading route…</div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map").setView([39.5, -98.35], 4);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "&copy; OpenStreetMap contributors",
+      referrerPolicy: "strict-origin-when-cross-origin",  // OpenStreetMap blocks tile requests with no Referer
+    }).addTo(map);
+
+    const summary = document.getElementById("summary");
+
+    // Build text with textContent so station names can never inject HTML.
+    function lines(parent, rows) {
+      parent.replaceChildren();
+      for (const [tag, text, className] of rows) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (className) el.className = className;
+        parent.appendChild(el);
+      }
+      return parent;
+    }
+
+    fetch("/api/route/" + window.location.search)
+      .then(async (response) => ({ ok: response.ok, body: await response.json() }))
+      .then(({ ok, body }) => {
+        if (!ok) {
+          summary.textContent = body.error || "Please pass ?start=City, ST&finish=City, ST";
+          return;
+        }
+        const line = L.geoJSON(body.route, { style: { color: "#1565c0", weight: 4 } }).addTo(map);
+        map.fitBounds(line.getBounds(), { padding: [30, 30] });
+
+        L.marker([body.start.latitude, body.start.longitude]).addTo(map).bindPopup("Start: " + body.start.name);
+        L.marker([body.finish.latitude, body.finish.longitude]).addTo(map).bindPopup("Finish: " + body.finish.name);
+
+        for (const stop of body.fuel_stops) {
+          const popup = lines(document.createElement("div"), [
+            ["strong", `Stop ${stop.stop}: ${stop.name}`],
+            ["div", `${stop.city}, ${stop.state} · mile ${stop.mile_on_route}`],
+            ["div", `${stop.gallons} gal × $${stop.price_per_gallon} = $${stop.cost}`],
+          ]);
+          L.circleMarker([stop.latitude, stop.longitude], {
+            radius: 8, color: "#b71c1c", fillColor: "#e53935", fillOpacity: 0.9,
+          }).addTo(map).bindPopup(popup);
+        }
+
+        lines(summary, [
+          ["h1", `${body.start.name} → ${body.finish.name}`],
+          ["div", `${body.distance_miles} miles · ${body.fuel.number_of_stops} fuel stops`],
+          ["div", `Fuel cost: $${body.fuel.total_cost}`, "cost"],
+          ["div", `${body.fuel.gallons_bought} gallons bought`],
+        ]);
+      })
+      .catch(() => { summary.textContent = "Could not load the route."; });
+  </script>
+</body>
+</html>
