@@ -1,0 +1,6 @@
+[tool.ruff]
+line-length = 130
+extend-exclude = ["trips/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
